@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Money's City ✅</title>
+    
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src='//libtl.com/sdk.js' data-zone='10669351' data-sdk='show_10669351'></script>
+
+    <style>
+        :root { --primary: #2979ff; --gold: #FFD700; --bg: #f5f7fa; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; user-select: none; }
+        
+        /* হেডার */
+        .header { background: white; padding: 15px; text-align: center; border-bottom: 1px solid #eee; }
+        .app-title { font-size: 24px; font-weight: 900; font-style: italic; color: #1a237e; }
+
+        /* লাইভ পেমেন্ট স্লাইডার */
+        .live-feed { background: #fff; padding: 10px; font-size: 13px; color: #555; overflow: hidden; white-space: nowrap; border-bottom: 1px solid #eee; }
+        .scrolling-text { display: inline-block; animation: scroll 15s linear infinite; }
+        @keyframes scroll { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+        /* ব্যালেন্স কার্ড (স্ক্রিনশটের মতো) */
+        .wallet-card { 
+            background: linear-gradient(135deg, #2979ff, #1565c0); 
+            margin: 15px; padding: 30px 20px; border-radius: 25px; 
+            color: white; box-shadow: 0 10px 20px rgba(41, 121, 255, 0.3);
+        }
+        .balance-label { font-size: 14px; opacity: 0.9; margin-bottom: 10px; display: block; }
+        .balance-amount { font-size: 48px; font-weight: bold; }
+
+        /* মেনু গ্রিড (স্ক্রিনশটের মতো) */
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 15px; }
+        .menu-item { 
+            background: white; padding: 20px; border-radius: 20px; 
+            text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .menu-icon { font-size: 28px; color: var(--primary); margin-bottom: 10px; }
+        .menu-text { font-size: 14px; font-weight: bold; color: #333; }
+        .menu-val { font-size: 20px; font-weight: 800; margin-top: 5px; }
+
+        /* বাটন */
+        .btn-main { 
+            background: #ff5252; color: white; border: none; padding: 18px; 
+            border-radius: 15px; width: calc(100% - 30px); margin: 10px 15px;
+            font-size: 18px; font-weight: bold; cursor: pointer;
+        }
+
+        /* পপআপ */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 100; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 25px; border-radius: 20px; width: 85%; text-align: center; }
+        input { width: 90%; padding: 12px; margin: 15px 0; border: 1px solid #ddd; border-radius: 10px; }
+
+        /* নেভিগেশন */
+        .nav-bar { position: fixed; bottom: 0; width: 100%; background: white; display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #eee; }
+        .nav-item { text-decoration: none; color: #999; font-size: 11px; text-align: center; }
+        .nav-active { color: var(--primary); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="app-title">Money's City ✓</div>
+    </div>
+
+    <div class="live-feed">
+        <div class="scrolling-text" id="feed-msg">🎉 Kin*** সবেমাত্র ৳8864 উত্তোলন করেছে...</div>
+    </div>
+
+    <div class="wallet-card">
+        <span class="balance-label">মোট ব্যালেন্স</span>
+        <div class="balance-amount" id="balance">৳০.০০</div>
+    </div>
+
+    <div class="menu-grid">
+        <div class="menu-item" onclick="runAd()">
+            <div class="menu-icon">⚡</div>
+            <div class="menu-text">মোট টাস্ক</div>
+            <div class="menu-val" id="task-count">০</div>
+        </div>
+        <div class="menu-item">
+            <div class="menu-icon">👥</div>
+            <div class="menu-text">মোট রেফার</div>
+            <div class="menu-val" id="ref-count">০</div>
+        </div>
+        <div class="menu-item" onclick="runAd()">
+            <div class="menu-icon">🎥</div>
+            <div class="menu-text">বিজ্ঞাপন দেখা</div>
+            <div class="menu-val">০</div>
+        </div>
+        <div class="menu-item">
+            <div class="menu-icon">💰</div>
+            <div class="menu-text">বোনাস ব্যালেন্স</div>
+            <div class="menu-val">৳০.০০</div>
+        </div>
+    </div>
+
+    <button class="btn-main" onclick="runAd()">🎥 বিজ্ঞাপন দেখুন (২০৳)</button>
+    <button class="btn-main" style="background:#4caf50;" onclick="handleWithdraw()">📤 টাকা উত্তোলন করুন</button>
+
+    <div id="depModal" class="modal">
+        <div class="modal-content">
+            <h3>ডিপোজিট করুন (৫০৳)</h3>
+            <p style="text-align: left; font-size: 14px;">বিকাশ: <b>01873046713</b><br>নগদ: <b>01863796311</b></p>
+            <input type="text" id="trx" placeholder="Transaction ID লিখুন">
+            <button class="btn-main" style="width:100%; margin:0;" onclick="submitTrx()">সাবমিট</button>
+            <button onclick="closeModal()" style="margin-top:10px; border:none; background:none; color:red;">বন্ধ করুন</button>
+        </div>
+    </div>
+
+    <div style="height: 80px;"></div>
+
+    <nav class="nav-bar">
+        <a href="#" class="nav-item nav-active">🏠<br>হোম</a>
+        <a href="#" class="nav-item" onclick="tg.showAlert('কাজ সেকশন শীঘ্রই আসছে')">📋<br>কাজ</a>
+        <a href="https://t.me/Mubarak_784" class="nav-item">🎧<br>সাপোর্ট</a>
+        <a href="#" class="nav-item" onclick="copyRef()">👥<br>রেফার</a>
+        <a href="#" class="nav-item">💳<br>ওয়ালেট</a>
+    </nav>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        let balance = 0;
+        let tasks = 0;
+        let isVerified = false;
+
+        const user = tg.initDataUnsafe?.user || { id: "12345678" };
+        const botName = "moneysCityBot"; 
+        const refLink = `https://t.me/${botName}?start=${user.id}`;
+
+        function runAd() {
+            if (typeof show_10669351 === 'function') {
+                show_10669351().then(() => { addMoney(20); });
+            } else {
+                tg.showConfirm("টেস্ট: ২০৳ যোগ হবে?", (ok) => { if(ok) addMoney(20); });
+            }
+        }
+
+        function addMoney(amount) {
+            balance += amount;
+            tasks++;
+            document.getElementById('balance').innerText = "৳" + balance.toFixed(2);
+            document.getElementById('task-count').innerText = tasks;
+            tg.HapticFeedback.notificationOccurred('success');
+        }
+
+        function handleWithdraw() {
+            if(!isVerified) {
+                document.getElementById('depModal').style.display = 'flex';
+            } else {
+                tg.showAlert("আপনার উত্তোলনের আবেদন জমা হয়েছে।");
+            }
+        }
+
+        function submitTrx() {
+            const trx = document.getElementById('trx').value;
+            if(trx.length < 5) { tg.showAlert("সঠিক TrxID দিন।"); }
+            else {
+                tg.showAlert("যাচাই করা হচ্ছে। ২৪ ঘণ্টার মধ্যে একটিভ হবে।");
+                closeModal();
+            }
+        }
+
+        function copyRef() {
+            navigator.clipboard.writeText(refLink);
+            tg.showAlert("রেফার লিংক কপি হয়েছে: " + refLink);
+        }
+
+        function closeModal() { document.getElementById('depModal').style.display = 'none'; }
+        
+        // ডেমো পেমেন্ট ফিড
+        setInterval(() => {
+            const names = ["Abir", "Rifat", "Sumon", "Nila", "Karim"];
+            const amounts = [500, 1200, 3000, 150, 2500];
+            const rand = Math.floor(Math.random()*5);
+            document.getElementById('feed-msg').innerText = `🎉 ${names[rand]}*** সবেমাত্র ৳${amounts[rand]} উত্তোলন করেছে...`;
+        }, 10000);
+    </script>
+</body>
+  </html>
+                                      
